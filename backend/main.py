@@ -1,23 +1,26 @@
-from http.server import BaseHTTPRequestHandler, HTTPServer  # http.server:默认为http1
-import json
+from fastapi import FastAPI
+from pydantic import BaseModel
+# pydantic:数据解析和校验；BaseModel:数据模型基类，继承它可以定义数据模型类
+app = FastAPI()
 
 profile = {
     "heroTitle": "关于我",
     "heroSubtitle": "项目，创意，灵感，心得，我的作品",
 }
 
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        if self.path == "/api/profile":
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()  # 空行
-            body = json.dumps(profile, ensure_ascii=False)  # ensure_ascii=False：让中文原样输出
-            self.wfile.write(body.encode("utf-8"))
-        else:
-            self.send_response(404)
-            self.end_headers()  # 空行
+class AnalyzeRequest(BaseModel):
+    text: str
 
-print("后端已启动：http://localhost:8000/api/profile")
-HTTPServer(("", 8000), Handler).serve_forever()
-# curl -v:--cerbose(详细模式)
+
+@app.get("/api/profile")
+def get_profile():
+    return profile
+
+@app.post("/api/analyze")
+def analyze(req: AnalyzeRequest):   # 这个API请求的请求体必须符合我的要求：AnalyzeRequest类
+    return {
+        "text": req.text,
+        "score": 0.5,
+        "label": "偏平静",
+        "pinyin": "（模块 6 再说）",
+    }
