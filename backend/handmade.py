@@ -1,3 +1,4 @@
+# 手搓API
 from http.server import BaseHTTPRequestHandler, HTTPServer  # http.server:默认为http1
 import json
 

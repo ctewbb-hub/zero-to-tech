@@ -19,6 +19,7 @@ dist/
 .env*
 
 # backend
+backend/*.db
 backend/.venv/
 backend/__pycache__/
 *.pyc
