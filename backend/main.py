@@ -6,6 +6,16 @@ from pypinyin import lazy_pinyin, Style
 from snownlp import SnowNLP
 from datetime import datetime, timezone
 from storage import init_db, save_record, get_history
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env", override=True)
+_raw_origins = os.getenv("ALLOWED_ORIGINS")
+if not _raw_origins:
+    raise RuntimeError(f"ALLOWED_ORIGINS 未配置，请检查 {BASE_DIR / '.env'}")
+ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip()]
 
 init_db() # 确保数据库和表都在
 
@@ -14,7 +24,7 @@ app = FastAPI()
 # 设置中间件
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000","http://192.168.56.1:3000"],    #后端认可前端的请求头
+    allow_origins=ALLOWED_ORIGINS,    #后端认可前端的请求头
     allow_methods=["GET","POST"],
     allow_credentials=True,     # 后端允许浏览器跨源请求带上Cookie（前端：InputCards.jsx/credentials: "include",TextLabView.jsx/,{credentials: "include"}）
 )
